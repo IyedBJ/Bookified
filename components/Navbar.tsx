@@ -15,7 +15,7 @@ const Navbar = () => {
   const pathName = usePathname(); 
 
   return (
-    <header className="w-full fixed bg-transparent-100 border-b border-white/5 z-50">
+    <header className="w-full fixed bg-[#F3E1C3] border-b border-white/5 z-50">
       <div className="navbar-height py-4 flex justify-between items-center">
         
         <Link href="/" className="flex gap-0.5 items-center">

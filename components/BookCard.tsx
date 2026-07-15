@@ -1,14 +1,24 @@
 import Link from "next/link";
-import {BookCardProps} from "@/types";
+import { BookCardProps } from "@/types";
 import Image from "next/image";
 
 const BookCard = ({ title, author, coverURL, slug }: BookCardProps) => {
+    // 1. Vous définissez correctement la variable ici :
+    const validCoverURL = coverURL && coverURL.trim() !== '' ? coverURL : '/assets/logo.png';
+
     return (
         <Link href={`/books/${slug}`}>
             <article className="book-card">
                 <figure className="book-card-figure">
                     <div className="book-card-cover-wrapper">
-                        <Image src={coverURL} alt={title} width={133} height={200} className="book-card-cover" />
+                        {/* 2. CORRECTION : Utilisez "validCoverURL" à la place de "coverURL" */}
+                        <Image 
+                            src={validCoverURL} 
+                            alt={title} 
+                            width={133} 
+                            height={200} 
+                            className="book-card-cover" 
+                        />
                     </div>
 
                     <figcaption className="book-card-meta">
@@ -20,4 +30,5 @@ const BookCard = ({ title, author, coverURL, slug }: BookCardProps) => {
         </Link>
     )
 }
-export default BookCard
+
+export default BookCard;

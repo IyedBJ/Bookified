@@ -1,9 +1,15 @@
 import HeroSection from '@/components/HeroSection'
 import BookCard from '@/components/BookCard'
+import { getAllBooks } from '@/lib/actions/book.actions'
 import { sampleBooks } from '@/lib/constants'
 import React from 'react'
 
-const page = () => {
+const page = async () => {
+  const result = await getAllBooks();
+  const dbBooks = Array.isArray(result.data) ? result.data : [];
+  
+  const allBooks = [...dbBooks, ...sampleBooks];
+
   return (
     <main className="wrapper container">
       <HeroSection />
@@ -19,15 +25,19 @@ const page = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {sampleBooks.map((book) => (
-            <BookCard
-              key={book._id}
-              title={book.title}
-              author={book.author}
-              coverURL={book.coverURL}
-              slug={book.slug}
-            />
-          ))}
+          {allBooks && allBooks.length > 0 ? (
+            allBooks.map((book: any) => (
+              <BookCard
+                key={book._id}
+                title={book.title}
+                author={book.author}
+                coverURL={book.coverURL}
+                slug={book.slug}
+              />
+            ))
+          ) : (
+            <p className="text-[var(--text-secondary)]">No books found. Add your first book!</p>
+          )}
         </div>
       </section>
     </main>

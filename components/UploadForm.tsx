@@ -1,6 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useAuth } from '@clerk/nextjs';
+import { upload } from '@vercel/blob/client';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+import { createBook } from '@/lib/actions/book.actions';
 import UsageBadge from './ui/UsageBadge';
 import PdfUpload from './ui/PdfUpload';
 import ImageUpload from './ui/ImageUpload';
@@ -17,24 +22,66 @@ const UploadForm: React.FC = () => {
   const [author, setAuthor] = useState('');
   const [selectedVoice, setSelectedVoice] = useState<VoiceType>('rachel');
   const [isLoading, setIsLoading] = useState(false);
+  const { userId } = useAuth();
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pdfFile || !title || !author || !selectedVoice) {
-      alert('Veuillez remplir tous les champs requis');
+      toast.error('Veuillez remplir tous les champs requis');
       return;
     }
 
-    setIsLoading(true);
-    // TODO: Ajouter la logique d'upload ici
-    console.log({
-      pdfFile,
-      coverImage,
-      title,
-      author,
-      voice: selectedVoice,
-    });
-    setIsLoading(false);
+    if (!userId) {
+      toast.error('Vous devez être connecté');
+      return;
+    }
+
+    try {
+      setIsLoading(true);
+
+      const pdfBlob = await upload(pdfFile.name, pdfFile, {
+        access: 'public',
+        handleUploadUrl: '/api/upload',
+      });
+
+      let coverUrl = '';
+      let coverBlobKey = '';
+      if (coverImage) {
+        const coverBlob = await upload(coverImage.name, coverImage, {
+          access: 'public',
+          handleUploadUrl: '/api/upload',
+        });
+        coverUrl = coverBlob.url;
+        coverBlobKey = coverBlob.url;
+      }
+
+      const bookData = {
+        clerkId: userId,
+        title,
+        author,
+        persona: selectedVoice,
+        fileURL: pdfBlob.url,
+        fileBlobKey: pdfBlob.url,
+        coverURL: coverUrl ? coverUrl : undefined,
+        coverBlobKey: coverBlobKey ? coverBlobKey : undefined,
+        fileSize: pdfFile.size,
+      };
+
+      const result = await createBook(bookData);
+
+      if (result.success) {
+        toast.success('Livre ajouté avec succès!');
+        router.push('/');
+      } else {
+        toast.error((result.error as string) || 'Erreur lors de la création du livre');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Une erreur est survenue lors du téléchargement');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
